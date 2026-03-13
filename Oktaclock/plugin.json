@@ -1,0 +1,25 @@
+{
+  "id": "octaclock",
+  "name": "OcktaClock",
+  "version": "1.0.0",
+  "description": "UFC event tracker — upcoming cards, fight details, fighter stats & rankings delivered straight to your Discord server.",
+  "author": "MMO Maid Community",
+  "capabilities": [
+    "discord:send_message",
+    "proxy:http",
+    "storage:kv"
+  ],
+  "approved_domains": [
+    "www.ufc.com",
+    "ufc.com"
+  ],
+  "commands": {
+    "!ufc": "Show the next upcoming UFC event at a glance.",
+    "!ufc events": "List the next 5 upcoming UFC events.",
+    "!ufc card <event-url-slug>": "Show the full fight card for a specific event.",
+    "!ufc fighter <name>": "Look up a fighter's record, stats & recent bouts.",
+    "!ufc rankings": "Show current UFC pound-for-pound rankings.",
+    "!ufc countdown": "Live countdown timer to the next event.",
+    "!ufc help": "Display all available OcktaClock commands."
+  }
+}
