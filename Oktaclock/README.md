@@ -1,64 +1,86 @@
-# 🥊 OcktaClock — UFC Tracker for MMO Maid
+# 🥊 OcktaClock v2.1 — UFC Tracker & Notification Engine
 
-A Discord plugin that delivers live UFC event data directly to your server. Scrapes ufc.com in real-time for upcoming events, fight cards, fighter stats, and rankings.
+Multi-source combat sports plugin for **MMO Maid** with automatic fallback, full diagnostics, and event notifications.
+
+## What Changed in v2.1 (the fix)
+
+v2.0 returned `HTTP 0` / null because:
+1. **ufc.com is a JS SPA** — a plain GET returns an empty shell, not actual event data
+2. **Cloudflare bot protection** blocks naive User-Agent strings
+3. **No diagnostics** — the plugin was blind to what the proxy actually returned
+
+v2.1 fixes all of this with:
+- **3 data sources** with automatic fallback (UFC JSON API → TheSportsDB → HTML)
+- **Full response diagnostics** logged on every failure (status, body length, response keys, content-type)
+- **Retry with rotating User-Agents** (4 browser-realistic UAs)
+- **`!ufc diag` command** to test all sources live from Discord
+
+## Data Source Priority
+
+```
+Source 1: ufc-data-api.ufc.com     (UFC's own JSON API — structured data, no JS)
+Source 2: thesportsdb.com           (Free JSON API — no key required, very reliable)
+Source 3: www.ufc.com               (HTML scraping — last resort, flaky due to JS SPA)
+```
+
+Each source has:
+- Retry with exponential backoff (2 attempts per source)
+- Rotating User-Agent headers
+- Full response shape logged on failure
+- Graceful null/empty/timeout handling
+- Content validation (body length, key markers)
 
 ## Commands
 
 | Command | Description |
 |---------|-------------|
-| `!ufc` | Quick view of the next upcoming event |
-| `!ufc events` | List upcoming UFC events |
-| `!ufc card <slug>` | Full fight card for a specific event |
-| `!ufc fighter <name>` | Fighter profile, record & stats |
-| `!ufc rankings` | Current P4P and division rankings |
-| `!ufc countdown` | Countdown to next event |
-| `!ufc help` | Show all commands |
-| `!octaclock` | Alias — shows help |
+| `!ufc` | Countdown to next event |
+| `!ufc events` | List upcoming events with dates |
+| `!ufc card <slug>` | Full fight card (main + prelims) |
+| `!ufc fighter <n>` | Fighter stats & record |
+| `!ufc rankings` | P4P rankings |
+| `!ufc countdown` | Detailed countdown |
+| `!ufc notify on [dm]` | Subscribe to alerts |
+| `!ufc notify off` | Unsubscribe |
+| `!ufc tz -5` | Set timezone |
+| `!ufc diag` | Test all data sources |
+| `!ufc help` | All commands |
 
-## How It Works
+## Diagnostics
 
-OcktaClock uses the MMO Maid SDK's HTTP proxy to scrape pages directly from **ufc.com** — no third-party API keys needed. All data is parsed on-the-fly from the official UFC website.
-
-### Event Slugs
-
-When you run `!ufc events`, each event shows its slug. Copy that slug into `!ufc card <slug>` to see the full fight card. For example:
-
-```
-!ufc card ufc-fight-night-march-14-2026
-```
-
-### Fighter Lookups
-
-Use the fighter's full name as it appears on ufc.com:
+Run `!ufc diag` in Discord to get a live report:
 
 ```
-!ufc fighter Jon Jones
-!ufc fighter Islam Makhachev
-!ufc fighter Amanda Lemos
+🔧  OcktaClock Diagnostic — testing all sources...
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+✅  UFC Official API — 12 events (1.2s)
+✅  TheSportsDB — 8 events (0.8s)
+❌  UFC Website HTML — failed (3.1s)
+
+📊  Cache: 12 events cached
+🔔  Subs: 3 active subscribers
+```
+
+## Approved Domains
+
+All must be listed in `plugin.json` for the MMO Maid sandbox proxy:
+
+```
+www.ufc.com, ufc.com, ufc-data-api.ufc.com,
+d29dxerjsp82wz.cloudfront.net, www.thesportsdb.com, thesportsdb.com
 ```
 
 ## Required Capabilities
 
-- `discord:send_message` — Post responses to channels
-- `proxy:http` — Fetch pages from ufc.com
-- `storage:kv` — Cache data (optional, for future use)
-
-## Approved Domains
-
-- `www.ufc.com`
-- `ufc.com`
-
-## Installation
-
-1. Place the `octaclock/` folder in your MMO Maid plugins directory.
-2. Ensure the SDK (`mmo_maid_sdk`) is installed.
-3. The plugin runner will auto-discover `plugin.json` and start `__main__.py`.
+- `discord:send_message` — post responses & alerts
+- `proxy:http` — fetch from all approved domains
+- `storage:kv` — persist subs, timezone, cache, notify state
 
 ## File Structure
 
 ```
 octaclock/
-├── plugin.json      # Plugin manifest & capability declarations
-├── __main__.py      # All plugin logic — commands, parsers, formatters
+├── plugin.json      # Manifest with all 6 approved domains
+├── __main__.py      # 1340 lines — all plugin logic
 └── README.md        # This file
 ```

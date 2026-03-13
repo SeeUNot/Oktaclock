@@ -1,8 +1,8 @@
 {
   "id": "octaclock",
   "name": "OcktaClock",
-  "version": "1.0.0",
-  "description": "UFC event tracker — upcoming cards, fight details, fighter stats & rankings delivered straight to your Discord server.",
+  "version": "2.1.0",
+  "description": "Combat sports event tracker & notification engine — UFC fight cards, fighter stats, rankings, and automated event reminders. Multi-source data with automatic fallback.",
   "author": "MMO Maid Community",
   "capabilities": [
     "discord:send_message",
@@ -11,15 +11,25 @@
   ],
   "approved_domains": [
     "www.ufc.com",
-    "ufc.com"
+    "ufc.com",
+    "ufc-data-api.ufc.com",
+    "d29dxerjsp82wz.cloudfront.net",
+    "www.thesportsdb.com",
+    "thesportsdb.com"
   ],
   "commands": {
-    "!ufc": "Show the next upcoming UFC event at a glance.",
-    "!ufc events": "List the next 5 upcoming UFC events.",
-    "!ufc card <event-url-slug>": "Show the full fight card for a specific event.",
-    "!ufc fighter <name>": "Look up a fighter's record, stats & recent bouts.",
-    "!ufc rankings": "Show current UFC pound-for-pound rankings.",
-    "!ufc countdown": "Live countdown timer to the next event.",
-    "!ufc help": "Display all available OcktaClock commands."
+    "!ufc": "Quick-view the next upcoming UFC event.",
+    "!ufc events": "List the next upcoming UFC events.",
+    "!ufc card <slug>": "Full fight card for a specific event (main + prelims).",
+    "!ufc fighter <name>": "Fighter record, stats & recent bouts.",
+    "!ufc rankings": "Current UFC P4P and division rankings.",
+    "!ufc countdown": "Countdown timer to the next event.",
+    "!ufc notify on [channel|dm] [utc_offset]": "Subscribe to fight reminders (24h, 1h, live).",
+    "!ufc notify off": "Unsubscribe from fight reminders.",
+    "!ufc notify status": "Check your notification subscription.",
+    "!ufc tz <offset>": "Set your UTC timezone offset (e.g. !ufc tz -5).",
+    "!ufc diag": "Run a diagnostic check on all data sources.",
+    "!ufc help": "Display all available OcktaClock commands.",
+    "!octaclock": "Alias — shows help."
   }
 }
